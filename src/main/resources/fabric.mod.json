@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "pbg-booster",
+  "version": "${version}",
+  "name": "PBG Booster",
+  "description": "Boost management system for PBG Platform with boss bar support",
+  "authors": ["PBG Team"],
+  "contact": {},
+  "license": "All Rights Reserved",
+  "environment": "server",
+  "entrypoints": {
+    "main": [
+      {
+        "value": "dev.pbg.booster.PbgBooster",
+        "adapter": "kotlin"
+      }
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "fabric-language-kotlin": "*",
+    "pbg-core": "*",
+    "pbg-event-engine": "*",
+    "pbg-event-cobblemon": "*"
+  }
+}
+
