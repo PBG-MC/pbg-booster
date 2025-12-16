@@ -12,15 +12,23 @@ Boost management system with visual boss bar support for the PBG Platform. Provi
 
 ### Boss Bar Integration
 - Visual boss bars showing boost name, multiplier, and remaining time
+- Time format: `1h:21m:10s` (hours:minutes:seconds) for better readability
 - Color-coded by boost type (yellow for shiny, blue for breeding, purple for others)
-- Automatic player management (adds new players to global boosts)
+- Automatic player management (adds new players to global boosts, removes on disconnect)
 - Progress bar showing time remaining
+- Boss bars persist across server restarts and are restored automatically
+- Synchronized with event engine lifecycle
 
 ### Command Interface
-- `/booster` command for boost management
-- Create boosts with custom duration and scope
-- List active boosts
-- Remove boosts manually
+- `/booster start <type> <multiplier> <time> <timeUnits> [scope] [player]` - Create a new boost
+  - Types: `shiny`, `breeding`, `breedingtime`, `hatchtime`
+  - Multiplier: 0.1 to 10.0 (values > 1.0 are automatically inverted for faster breeding/hatching)
+  - Time units: `seconds`/`s`, `minutes`/`m`, `hours`/`h`
+  - Scope: `global` (default) or `player`
+- `/booster stop [boostId]` - Stop a specific boost or all boosts
+- `/booster extend <boostId> <time> <timeUnits>` - Extend a running boost's duration
+- `/booster list` - List all active boosts
+- `/booster status` - Show detailed status of active boosts
 
 ## Module Structure
 
@@ -66,20 +74,49 @@ manager?.createBossBar(
 ### Command Usage
 
 ```
-/booster create <name> <multiplier> <duration> [player]
+# Create a global shiny boost (2x faster, 1 hour)
+/booster start shiny 2.0 1 h
+
+# Create a breeding time boost (only affects breeding, not hatching)
+/booster start breedingtime 2.0 30 m
+
+# Create a hatch time boost (only affects hatching, not breeding)
+/booster start hatchtime 2.0 1 h
+
+# Create a full breeding boost (affects both breeding and hatching)
+/booster start breeding 2.0 1 h
+
+# Create a player-specific boost
+/booster start shiny 2.0 1 h player <playerName>
+
+# Extend a running boost by 30 minutes
+/booster extend <boostId> 30 m
+
+# Stop a specific boost
+/booster stop <boostId>
+
+# Stop all active boosts
+/booster stop
+
+# List all active boosts
 /booster list
-/booster remove <id>
+
+# Show detailed status
+/booster status
 ```
 
 ### Boss Bar Features
 
 - **Automatic Updates**: Boss bars update every server tick to show remaining time
-- **Player Management**: Global boosts automatically add new players who join
+- **Player Management**: Global boosts automatically add new players who join, removes on disconnect
+- **Persistence**: Boss bars are saved and restored across server restarts
 - **Color Coding**: 
   - Yellow for "shiny" boosts
   - Blue for "breeding" boosts
   - Purple for other boosts
-- **Progress Display**: Shows time remaining in MM:SS or seconds format
+- **Time Format**: Displays remaining time as `1h:21m:10s` (hours:minutes:seconds) for clarity
+- **Progress Display**: Visual progress bar showing time remaining
+- **Synchronization**: Automatically syncs with event engine - boss bars removed when events end
 
 ## Dependencies
 
@@ -123,6 +160,19 @@ manager?.removeAll()
 ## Recent Changes
 
 ### v0.1.0-SNAPSHOT
+- **Boost Persistence**: Boosts now persist across server restarts and are automatically restored
+- **Boss Bar Persistence**: Boss bars are restored on server start for active boosts
+- **Player Join/Leave Handling**: Boss bars automatically shown to new players and hidden on disconnect
+- **Separate Boost Types**: Added `breedingtime` and `hatchtime` boost types for independent control
+  - `breedingtime` - Only affects breeding time
+  - `hatchtime` - Only affects hatching time (displays as "Breeding Hatch Boost")
+  - `breeding` - Affects both (original behavior)
+- **Boost Stacking**: Multiple boosts of the same type can run simultaneously (uses best multiplier)
+- **Extend Command**: Added `/booster extend <boostId> <time> <timeUnits>` to extend running boosts
+- **Improved Time Format**: Boss bar now shows time as `1h:21m:10s` instead of `MM:SS`
+- **Status Command**: Fixed `/booster status` to show accurate boost information
+- **Multiplier Logic**: Fixed multiplier inversion (2.0 = 2x faster, not 2x slower)
+- **Event Integration**: Full integration with pbg-event-engine for lifecycle management
 - Fixed boss bar imports for Minecraft 1.21.1 (moved from `net.minecraft.world` to `net.minecraft.entity.boss`)
 - Fixed BossBar color enum (replaced AQUA with BLUE)
 - Added automatic player management for global boosts
